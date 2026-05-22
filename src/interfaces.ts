@@ -6,6 +6,7 @@ export interface GitignoreTemplate {
 	path: string;
 	download_url: string;
 	type: string;
+	sha?: string;
 }
 
 export interface GitignoreProvider {
@@ -14,7 +15,7 @@ export interface GitignoreProvider {
 }
 
 export enum GitignoreOperationType {
-	Append,
+	Update,
 	Overwrite
 }
 
@@ -25,7 +26,7 @@ export interface GitignoreOperation {
 	 */
 	path: string;
 	/**
-	 * gitignore template file to use
+	 * gitignore template files to use
 	 */
-	template: GitignoreTemplate;
+	templates: GitignoreTemplate[];
 }

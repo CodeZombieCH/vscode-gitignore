@@ -14,6 +14,7 @@ interface GithubRepositoryItem {
 	path: string;
 	download_url: string;
 	type: string;
+	sha: string;
 }
 
 /**
@@ -22,6 +23,7 @@ interface GithubRepositoryItem {
  */
 export class GithubGitignoreRepositoryProvider implements GitignoreProvider {
 	private client: GitHubClient;
+	private templateShaByPath = new Map<string, string>();
 
 	constructor(private cache: Cache, githubSession: GithubSession) {
 		this.client = new GitHubClient(githubSession);
@@ -34,7 +36,8 @@ export class GithubGitignoreRepositoryProvider implements GitignoreProvider {
 		// Get lists of .gitignore files from Github
 		const result = await Promise.all([
 			this.getFiles(),
-			this.getFiles('Global')
+			this.getFiles('Global'),
+			this.getFiles('community')
 		]);
 		const files = (Array.prototype.concat.apply([], result) as GitignoreTemplate[])
 			.sort((a: GitignoreTemplate, b: GitignoreTemplate) => a.name.localeCompare(b.name));
@@ -48,6 +51,11 @@ export class GithubGitignoreRepositoryProvider implements GitignoreProvider {
 		// If cached, return cached content
 		const item = this.cache.get('gitignore/' + path) as GitignoreTemplate[];
 		if(typeof item !== 'undefined') {
+			item.forEach(template => {
+				if (template.sha) {
+					this.templateShaByPath.set(template.path, template.sha);
+				}
+			});
 			return item;
 		}
 
@@ -74,9 +82,11 @@ export class GithubGitignoreRepositoryProvider implements GitignoreProvider {
 				return (item.type === 'file' && item.name.endsWith('.gitignore'));
 			})
 			.map(item => {
+				this.templateShaByPath.set(item.path, item.sha);
 				return <GitignoreTemplate>{
 					name: item.name.replace(/\.gitignore/, ''),
-					path: item.path
+					path: item.path,
+					sha: item.sha
 				};
 			});
 
@@ -90,6 +100,19 @@ export class GithubGitignoreRepositoryProvider implements GitignoreProvider {
 	 * Downloads a .gitignore from the repository to the path passed
 	 */
 	public async downloadToStream(templatePath: string, writeStream: WriteStream): Promise<void> {
+		const sha = this.templateShaByPath.get(templatePath);
+		const cacheKey = `gitignore/template/${templatePath}/${sha ?? 'latest'}`;
+		const cachedContent = this.cache.get(cacheKey) as string;
+		if (typeof cachedContent !== 'undefined') {
+			return new Promise(resolve => {
+				writeStream.on('finish', () => {
+					writeStream.close();
+					resolve();
+				});
+				writeStream.end(cachedContent);
+			});
+		}
+
 		/*
 		curl \
 			-H "Accept: application/vnd.github.v3.raw" \
@@ -102,7 +125,14 @@ export class GithubGitignoreRepositoryProvider implements GitignoreProvider {
 			headers: {...await this.client.getHeaders(), 'Accept': 'application/vnd.github.v3.raw'}
 		};
 
-
-		await this.client.requestWriteStream(fullUrl, options, writeStream);
+		const responseBody = await this.client.requestString(fullUrl, options);
+		this.cache.add(new CacheItem(cacheKey, responseBody));
+		return new Promise(resolve => {
+			writeStream.on('finish', () => {
+				writeStream.close();
+				resolve();
+			});
+			writeStream.end(responseBody);
+		});
 	}
 }

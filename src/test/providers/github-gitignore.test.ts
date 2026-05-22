@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import { Writable } from 'stream';
 
 import { Cache } from '../../cache';
-import { GitignoreProvider, GitignoreOperation, GitignoreTemplate, GitignoreOperationType } from '../../interfaces';
+import { GitignoreProvider, GitignoreTemplate } from '../../interfaces';
 import { GithubGitignoreApiProvider } from '../../providers/github-gitignore-api';
 import { GithubGitignoreRepositoryProvider } from '../../providers/github-gitignore-repository';
 import { GithubContext, GithubSession } from '../../github/session';
@@ -84,20 +84,17 @@ providers.forEach(provider => {
 				fs.unlinkSync(path);
 			}
 
-			const operation = <GitignoreOperation>{
-				template: templates.find(t => t.name === 'C'),
-				path: path,
-				type: GitignoreOperationType.Overwrite
-			};
+			const template = templates.find(t => t.name === 'C');
+			assert(template !== undefined);
 
-			const fileStream = fs.createWriteStream(operation.path, { flags: "w" });
-			await provider.downloadToStream(operation.template.path, fileStream);
+			const fileStream = fs.createWriteStream(path, { flags: "w" });
+			await provider.downloadToStream(template.path, fileStream);
 
 			// Assert
-			const fileExists = await fileExits(operation.path);
+			const fileExists = await fileExits(path);
 			assert(fileExists);
 
-			const content = fs.readFileSync(operation.path, {encoding: 'utf8'});
+			const content = fs.readFileSync(path, {encoding: 'utf8'});
 			const lines = content.split(/\r?\n/);
 
 			assert(lines[0] === '# Prerequisites');
@@ -113,16 +110,11 @@ providers.forEach(provider => {
 		test('can download a root template (regular) to a writable stream', async () => {
 			const memoryStream = new MemoryWritable();
 
-			const path = provider.constructor.name + '.gitignore';
-
-			const operation = <GitignoreOperation>{
-				template: templates.find(t => t.name === 'Python'),
-				path: path,
-				type: GitignoreOperationType.Overwrite
-			};
+			const template = templates.find(t => t.name === 'Python');
+			assert(template !== undefined);
 
 			// Act
-			await provider.downloadToStream(operation.template.path, memoryStream);
+			await provider.downloadToStream(template.path, memoryStream);
 
 			// Assert
 			const content = memoryStream.content;
@@ -130,7 +122,7 @@ providers.forEach(provider => {
 
 			assert(lines[0] === '# Byte-compiled / optimized / DLL files');
 			assert(lines[1] === '__pycache__/');
-			assert(lines[2] === '*.py[cod]');
+			assert(lines[2] === '*.py[codz]');
 		});
 
 		// Test for bug #21
@@ -138,16 +130,11 @@ providers.forEach(provider => {
 		test('can download a root template (symlink) to a writable stream', async () => {
 			const memoryStream = new MemoryWritable();
 
-			const path = provider.constructor.name + '.gitignore';
-
-			const operation = <GitignoreOperation>{
-				template: templates.find(t => t.name === 'Clojure'),
-				path: path,
-				type: GitignoreOperationType.Overwrite
-			};
+			const template = templates.find(t => t.name === 'Clojure');
+			assert(template !== undefined);
 
 			// Act
-			await provider.downloadToStream(operation.template.path, memoryStream);
+			await provider.downloadToStream(template.path, memoryStream);
 
 			// Assert
 			const content = memoryStream.content;
@@ -170,24 +157,19 @@ providers.forEach(provider => {
 
 			const memoryStream = new MemoryWritable();
 
-			const path = provider.constructor.name + '.gitignore';
-
-			const operation = <GitignoreOperation>{
-				template: templates.find(t => t.name === 'VisualStudioCode'),
-				path: path,
-				type: GitignoreOperationType.Overwrite
-			};
+			const template = templates.find(t => t.name === 'VisualStudioCode');
+			assert(template !== undefined);
 
 			// Act
-			await provider.downloadToStream(operation.template.path, memoryStream);
+			await provider.downloadToStream(template.path, memoryStream);
 
 			// Assert
 			const content = memoryStream.content;
 			const lines = content.split(/\r?\n/);
 
-			assert(lines[0] === '.vscode/*');
-			assert(lines[1] === '!.vscode/settings.json');
-			assert(lines[2] === '!.vscode/tasks.json');
+			assert(lines[0] === '# Visual Studio Code');
+			assert(lines[1] === '.vscode/*');
+			assert(lines[2] === '!.vscode/settings.json');
 		});
 
 		// Test for bug #21
@@ -201,16 +183,11 @@ providers.forEach(provider => {
 
 			const memoryStream = new MemoryWritable();
 
-			const path = provider.constructor.name + '.gitignore';
-
-			const operation = <GitignoreOperation>{
-				template: templates.find(t => t.name === 'Octave'),
-				path: path,
-				type: GitignoreOperationType.Overwrite
-			};
+			const template = templates.find(t => t.name === 'Octave');
+			assert(template !== undefined);
 
 			// Act
-			await provider.downloadToStream(operation.template.path, memoryStream);
+			await provider.downloadToStream(template.path, memoryStream);
 
 			// Assert
 			const content = memoryStream.content;
@@ -219,9 +196,9 @@ providers.forEach(provider => {
 			// Ensure the content is not the name of the linked file
 			assert(lines[0] !== 'MATLAB.gitignore');
 
-			assert(lines[0] === '# Windows default autosave extension');
+			assert(lines[0] === '# Autosave files');
 			assert(lines[1] === '*.asv');
-			assert(lines[2] === '');
+			assert(lines[2] === '*.m~');
 		});
 	});
 
