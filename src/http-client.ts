@@ -3,7 +3,7 @@ import { HttpsProxyAgent } from 'https-proxy-agent';
 import { Agent } from 'http';
 
 
-export const userAgent = 'vscode-gitignore-extension (https://github.com/CodeZombieCH/vscode-gitignore)';
+export const userAgent = 'vscode-gitignore-extension (https://github.com/ptanmay143/vscode-gitignore)';
 
 function getProxyConfig(): string | undefined {
 	// Read proxy configuration
