@@ -2,18 +2,18 @@
 	"name": "gitignore",
 	"displayName": "gitignore",
 	"description": "Lets you pull .gitignore templates from the https://github.com/github/gitignore repository. Language support for .gitignore files.",
-	"version": "0.11.0",
-	"author": "Marc-André Bühler",
-	"publisher": "codezombiech",
+	"version": "1.0.1",
+	"author": "Tanmay Pachpande",
+	"publisher": "ptanmay143",
 	"icon": "icon.png",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/CodeZombieCH/vscode-gitignore"
+		"url": "https://github.com/ptanmay143/vscode-gitignore"
 	},
 	"bugs": {
-		"url": "https://github.com/CodeZombieCH/vscode-gitignore/issues"
+		"url": "https://github.com/ptanmay143/vscode-gitignore/issues"
 	},
-	"homepage": "https://github.com/CodeZombieCH/vscode-gitignore",
+	"homepage": "https://github.com/ptanmay143/vscode-gitignore",
 	"license": "MIT",
 	"engines": {
 		"vscode": "^1.66.0"

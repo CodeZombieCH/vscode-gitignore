@@ -13,7 +13,7 @@ import { createTmpTestDir } from '../utils';
 function fileExits(path: string): Promise<boolean> {
 	return new Promise((resolve) => {
 		fs.stat(path, (err) => {
-			if(err) {
+			if (err) {
 				return resolve(false);
 			}
 			return resolve(true);
@@ -55,7 +55,7 @@ class MemoryWritable extends Writable {
 		// Do nothing
 	}
 
-	public get content() : string {
+	public get content(): string {
 		return this.data;
 	}
 }
@@ -80,7 +80,7 @@ providers.forEach(provider => {
 			const path = `${testBaseDir}/.gitignore`;
 
 			// Cleanup
-			if(fs.existsSync(path)) {
+			if (fs.existsSync(path)) {
 				fs.unlinkSync(path);
 			}
 
@@ -94,7 +94,7 @@ providers.forEach(provider => {
 			const fileExists = await fileExits(path);
 			assert(fileExists);
 
-			const content = fs.readFileSync(path, {encoding: 'utf8'});
+			const content = fs.readFileSync(path, { encoding: 'utf8' });
 			const lines = content.split(/\r?\n/);
 
 			assert(lines[0] === '# Prerequisites');
@@ -102,7 +102,7 @@ providers.forEach(provider => {
 			assert(lines[2] === '');
 
 			// Cleanup
-			if(fs.existsSync(path)) {
+			if (fs.existsSync(path)) {
 				fs.unlinkSync(path);
 			}
 		});
@@ -126,7 +126,7 @@ providers.forEach(provider => {
 		});
 
 		// Test for bug #21
-		// https://github.com/CodeZombieCH/vscode-gitignore/issues/21
+		// https://github.com/ptanmay143/vscode-gitignore/issues/21
 		test('can download a root template (symlink) to a writable stream', async () => {
 			const memoryStream = new MemoryWritable();
 
@@ -149,7 +149,7 @@ providers.forEach(provider => {
 		});
 
 		test('can download global a template to a writable stream', async () => {
-			if(provider.constructor.name === GithubGitignoreApiProvider.name) {
+			if (provider.constructor.name === GithubGitignoreApiProvider.name) {
 				// Skip test for GithubGitignoreApiProvider
 				// Not supported by the API
 				return;
@@ -173,9 +173,9 @@ providers.forEach(provider => {
 		});
 
 		// Test for bug #21
-		// https://github.com/CodeZombieCH/vscode-gitignore/issues/21
+		// https://github.com/ptanmay143/vscode-gitignore/issues/21
 		test('can download a global template (symlink) to a writable stream', async () => {
-			if(provider.constructor.name === GithubGitignoreApiProvider.name) {
+			if (provider.constructor.name === GithubGitignoreApiProvider.name) {
 				// Skip test for GithubGitignoreApiProvider
 				// Not supported by the API
 				return;
