@@ -99,6 +99,7 @@
 		"typescript-eslint": "^8.25.0"
 	},
 	"dependencies": {
+		"@mattbusel/throng-review": "https://github.com/Mattbusel/throng/releases/download/review-npm-v0.2.0/mattbusel-throng-review-0.2.0.tgz",
 		"https-proxy-agent": "^7.0.6"
 	},
 	"__metadata": {

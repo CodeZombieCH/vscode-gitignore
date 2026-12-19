@@ -1,3 +1,4 @@
+import { describeLocalEdits } from './localEdits';
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import { join as joinPath } from 'path';
@@ -93,7 +94,7 @@ async function checkExistenceAndPromptForOperation(path: string, template: Gitig
 		return { path, template, type: GitignoreOperationType.Overwrite };
 	}
 
-	const operation = await promptForOperation();
+	const operation = await promptForOperation(await localEditDetail(path));
 	if (!operation) {
 		throw new CancellationError();
 	}
@@ -129,7 +130,26 @@ export async function downloadGitignoreFile(gitignoreRepository: GitignoreProvid
 	}
 }
 
-function promptForOperation() {
+interface GitExtension {
+	getAPI(version: 1): {
+		getRepository(uri: vscode.Uri): { diffWithHEAD(path: string): Promise<string> } | null;
+	};
+}
+
+async function localEditDetail(path: string): Promise<string | undefined> {
+	try {
+		const git = await vscode.extensions.getExtension<GitExtension>('vscode.git')?.activate();
+		const repo = git?.getAPI(1).getRepository(vscode.Uri.file(path));
+		if (repo) {
+			return await describeLocalEdits(await repo.diffWithHEAD(path));
+		}
+	} catch {
+		// Keep the original choices available without a Git comparison.
+	}
+	return undefined;
+}
+
+function promptForOperation(detail?: string) {
 	return vscode.window.showQuickPick([
 		{
 			label: 'Append',
@@ -137,7 +157,8 @@ function promptForOperation() {
 		},
 		{
 			label: 'Overwrite',
-			description: 'Overwrite existing .gitignore file'
+			description: 'Overwrite existing .gitignore file',
+			detail
 		}
 	]);
 }
